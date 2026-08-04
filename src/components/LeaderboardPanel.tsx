@@ -58,19 +58,11 @@ export const LeaderboardPanel: React.FC<LeaderboardPanelProps> = ({
         {/* Quick Session Buttons */}
         <div className="flex items-center gap-1.5 pt-1">
           <button
-            onClick={onModifyRoster}
-            className="flex-1 px-2 py-1 rounded-lg bg-stone-950 hover:bg-stone-800 border border-stone-800 text-[11px] font-bold text-stone-300 flex items-center justify-center gap-1 cursor-pointer transition-all"
-          >
-            <Users className="w-3.5 h-3.5 text-amber-400" />
-            <span>{isFr ? 'Joueurs' : 'Roster'}</span>
-          </button>
-
-          <button
             onClick={onEndGame}
-            className="flex-1 px-2 py-1 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-800/80 text-[11px] font-black text-red-300 flex items-center justify-center gap-1 cursor-pointer transition-all shadow-sm"
+            className="w-full px-2 py-1 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-800/80 text-[11px] font-black text-red-300 flex items-center justify-center gap-1 cursor-pointer transition-all shadow-sm"
           >
             <Flag className="w-3.5 h-3.5 text-red-400" />
-            <span>{isFr ? 'Terminer' : 'End Game'}</span>
+            <span>{isFr ? 'Terminer la Partie' : 'End Game'}</span>
           </button>
         </div>
       </div>

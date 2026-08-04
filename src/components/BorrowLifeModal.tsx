@@ -43,6 +43,8 @@ export const BorrowLifeModal: React.FC<BorrowLifeModalProps> = ({
   const [borrowAmount, setBorrowAmount] = useState<number>(0.5); // 0.5 or 1.0
   const [taskType, setTaskType] = useState<'truth' | 'dare'>('dare'); // 2 truths or 2 dares
   const [debtCards, setDebtCards] = useState<[TruthDareItem, TruthDareItem] | null>(null);
+  const [isDebtTask1Open, setIsDebtTask1Open] = useState(false);
+  const [isDebtTask2Open, setIsDebtTask2Open] = useState(false);
 
   const selectedLender = potentialLenders.find((p) => p.id === selectedLenderId);
 
@@ -328,14 +330,36 @@ export const BorrowLifeModal: React.FC<BorrowLifeModalProps> = ({
               </div>
 
               <div className="bg-stone-950 border-2 border-red-800/60 rounded-2xl p-5 shadow-2xl relative">
-                <div className="text-center space-y-3">
-                  <span className="text-xs font-black uppercase tracking-widest text-stone-400">
-                    {borrower.name}, {isFr ? 'voici ta 1ère épreuve sauvage :' : 'here is your 1st wild task:'}
-                  </span>
-                  <p className="text-base sm:text-lg font-black text-white leading-snug">
-                    {isFr ? debtCards[0].fr : debtCards[0].en}
-                  </p>
-                </div>
+                {!isDebtTask1Open ? (
+                  <div className="text-center py-4 space-y-3">
+                    <span className="text-xs font-black uppercase tracking-widest text-amber-400">
+                      {borrower.name}, {isFr ? 'ton épreuve 1 est scellée 🔒' : 'your task 1 is sealed 🔒'}
+                    </span>
+                    <p className="text-xs text-stone-400">
+                      {isFr ? 'Clique ci-dessous pour ouvrir et lire l’épreuve.' : 'Tap below to reveal your first debt task.'}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playCardFlip();
+                        triggerHaptic('medium');
+                        setIsDebtTask1Open(true);
+                      }}
+                      className="py-2.5 px-5 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 text-white font-black text-xs shadow-lg cursor-pointer transition-all"
+                    >
+                      {isFr ? 'Dévoiler l’Épreuve 1' : 'Open / Reveal Task 1'}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="text-center space-y-3">
+                    <span className="text-xs font-black uppercase tracking-widest text-stone-400">
+                      {borrower.name}, {isFr ? 'voici ta 1ère épreuve sauvage :' : 'here is your 1st wild task:'}
+                    </span>
+                    <p className="text-base sm:text-lg font-black text-white leading-snug">
+                      {isFr ? debtCards[0].fr : debtCards[0].en}
+                    </p>
+                  </div>
+                )}
               </div>
 
               <p className="text-[11px] text-stone-400 text-center font-semibold italic">
@@ -370,14 +394,36 @@ export const BorrowLifeModal: React.FC<BorrowLifeModalProps> = ({
               </div>
 
               <div className="bg-stone-950 border-2 border-red-800/60 rounded-2xl p-5 shadow-2xl relative">
-                <div className="text-center space-y-3">
-                  <span className="text-xs font-black uppercase tracking-widest text-stone-400">
-                    {borrower.name}, {isFr ? 'voici ta 2ème épreuve sauvage :' : 'here is your 2nd wild task:'}
-                  </span>
-                  <p className="text-base sm:text-lg font-black text-white leading-snug">
-                    {isFr ? debtCards[1].fr : debtCards[1].en}
-                  </p>
-                </div>
+                {!isDebtTask2Open ? (
+                  <div className="text-center py-4 space-y-3">
+                    <span className="text-xs font-black uppercase tracking-widest text-amber-400">
+                      {borrower.name}, {isFr ? 'ton épreuve 2 est scellée 🔒' : 'your task 2 is sealed 🔒'}
+                    </span>
+                    <p className="text-xs text-stone-400">
+                      {isFr ? 'Clique ci-dessous pour ouvrir et lire la seconde épreuve.' : 'Tap below to reveal your second debt task.'}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playCardFlip();
+                        triggerHaptic('medium');
+                        setIsDebtTask2Open(true);
+                      }}
+                      className="py-2.5 px-5 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 text-white font-black text-xs shadow-lg cursor-pointer transition-all"
+                    >
+                      {isFr ? 'Dévoiler l’Épreuve 2' : 'Open / Reveal Task 2'}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="text-center space-y-3">
+                    <span className="text-xs font-black uppercase tracking-widest text-stone-400">
+                      {borrower.name}, {isFr ? 'voici ta 2ème épreuve sauvage :' : 'here is your 2nd wild task:'}
+                    </span>
+                    <p className="text-base sm:text-lg font-black text-white leading-snug">
+                      {isFr ? debtCards[1].fr : debtCards[1].en}
+                    </p>
+                  </div>
+                )}
               </div>
 
               <p className="text-[11px] text-stone-400 text-center font-semibold italic">

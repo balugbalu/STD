@@ -10,6 +10,7 @@ interface ChoiceSelectionScreenProps {
   language: Language;
   onSelectChoice: (choice: CardType | 'both') => void;
   onBuyLives: (amount: number, pointsCost: number) => void;
+  onOpenBorrowModal?: () => void;
 }
 
 export const ChoiceSelectionScreen: React.FC<ChoiceSelectionScreenProps> = ({
@@ -17,6 +18,7 @@ export const ChoiceSelectionScreen: React.FC<ChoiceSelectionScreenProps> = ({
   language,
   onSelectChoice,
   onBuyLives,
+  onOpenBorrowModal,
 }) => {
   const isFr = language === 'fr';
 
@@ -82,14 +84,14 @@ export const ChoiceSelectionScreen: React.FC<ChoiceSelectionScreenProps> = ({
           </p>
         </div>
 
-        {/* Buy Lives Quick Option Bar */}
-        {(canBuyOneLife || canRefillAll) && (
+        {/* Buy or Borrow Lives Quick Option Bar */}
+        {(canBuyOneLife || canRefillAll || activePlayer.lives <= 1.0) && (
           <div className="bg-amber-950/40 border border-amber-800/60 rounded-xl p-2 flex flex-col sm:flex-row items-center justify-between gap-1.5">
             <div className="text-[11px] font-bold text-amber-300 flex items-center gap-1">
               <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" />
-              <span>{isFr ? 'Acheter des Vies :' : 'Buy Lives:'}</span>
+              <span>{isFr ? 'Vies & Secours :' : 'Lives & Emergency:'}</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 flex-wrap">
               {canBuyOneLife && (
                 <button
                   onClick={() => onBuyLives(1, 20)}
@@ -104,6 +106,15 @@ export const ChoiceSelectionScreen: React.FC<ChoiceSelectionScreenProps> = ({
                   className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white text-[11px] font-black transition-all cursor-pointer shadow-md"
                 >
                   {isFr ? 'Recharger (100 pts)' : 'Refill 6 (100 pts)'}
+                </button>
+              )}
+              {onOpenBorrowModal && activePlayer.lives <= 2.0 && (
+                <button
+                  onClick={onOpenBorrowModal}
+                  className="px-2.5 py-1 rounded-lg bg-pink-900/80 hover:bg-pink-800 border border-pink-600 text-pink-200 text-[11px] font-extrabold transition-all cursor-pointer shadow-md flex items-center gap-1"
+                >
+                  <Heart className="w-3 h-3 text-pink-400 fill-pink-400" />
+                  <span>{isFr ? 'Emprunter Vie' : 'Borrow Life'}</span>
                 </button>
               )}
             </div>

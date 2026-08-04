@@ -15,6 +15,7 @@ interface TruthDareCardProps {
   onCompleteChallenge: (type: CardType | 'both', wasSuccess: boolean) => void;
   onToggleCardLanguage: () => void;
   onBuyLives?: (amount: number, pointsCost: number) => void;
+  onOpenBorrowModal?: () => void;
 }
 
 export const TruthDareCard: React.FC<TruthDareCardProps> = ({
@@ -26,17 +27,20 @@ export const TruthDareCard: React.FC<TruthDareCardProps> = ({
   onCompleteChallenge,
   onToggleCardLanguage,
   onBuyLives,
+  onOpenBorrowModal,
 }) => {
   const isFr = language === 'fr';
 
   const [activeSide, setActiveSide] = useState<CardType | 'both'>(initialSide);
   const [isFlipped, setIsFlipped] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
     if (initialSide) {
       setActiveSide(initialSide);
     }
-  }, [initialSide, cardPair]);
+    setIsOpen(false);
+  }, [initialSide, cardPair, activePlayer.id]);
 
   const handleSideSwitch = (side: CardType | 'both') => {
     soundEngine.playCardFlip();
@@ -58,6 +62,7 @@ export const TruthDareCard: React.FC<TruthDareCardProps> = ({
 
     soundEngine.playPowerUp();
     triggerHaptic('medium');
+    setIsOpen(true);
 
     if (type === 'see-both') {
       setActiveSide('both');
@@ -122,8 +127,8 @@ export const TruthDareCard: React.FC<TruthDareCardProps> = ({
           </div>
         </div>
 
-        {/* Lives Indicator & Buy Life Option */}
-        <div className="flex items-center gap-2">
+        {/* Lives Indicator & Buy/Borrow Life Option */}
+        <div className="flex items-center gap-1.5">
           {canBuyLife && (
             <button
               onClick={() => onBuyLives(1, 20)}
@@ -132,6 +137,16 @@ export const TruthDareCard: React.FC<TruthDareCardProps> = ({
             >
               <Heart className="w-3 h-3 text-red-950 fill-red-950" />
               <span>+1 (20 pts)</span>
+            </button>
+          )}
+          {onOpenBorrowModal && activePlayer.lives <= 2.0 && (
+            <button
+              onClick={onOpenBorrowModal}
+              className="px-2 py-0.5 rounded-lg bg-pink-900/90 hover:bg-pink-800 border border-pink-600 text-pink-200 text-[10px] font-extrabold flex items-center gap-1 shadow transition-all cursor-pointer"
+              title={isFr ? "Emprunter une vie à un ami" : "Borrow a life from a friend"}
+            >
+              <Heart className="w-3 h-3 text-pink-400 fill-pink-400" />
+              <span>{isFr ? 'Emprunter' : 'Borrow'}</span>
             </button>
           )}
           <LivesIndicator lives={activePlayer.lives} maxLives={Math.max(6, activePlayer.lives)} language={language} />
@@ -218,60 +233,96 @@ export const TruthDareCard: React.FC<TruthDareCardProps> = ({
 
         {/* Card Content Text */}
         <AnimatePresence mode="wait">
-          <motion.div
-            key={`${activeSide}-${isFlipped}`}
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: 0.2 }}
-            className="relative z-10 min-h-[110px] flex flex-col items-center justify-center text-center py-2"
-          >
-            {activeSide === 'truth' && (
-              <div className="space-y-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 bg-amber-950/60 border border-amber-800/40 px-2.5 py-0.5 rounded-full inline-block">
-                  {isFr ? 'Question Vérité 💬' : 'Truth Question 💬'}
-                </span>
-                <p className="text-base sm:text-xl font-bold leading-relaxed text-stone-100 max-w-lg">
-                  "{currentTruthText}"
-                </p>
+          {!isOpen ? (
+            <motion.div
+              key="sealed-card"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.2 }}
+              className="relative z-10 min-h-[140px] flex flex-col items-center justify-center text-center py-3 px-2 bg-stone-950/70 border border-stone-800 rounded-2xl my-1"
+            >
+              <div className="w-11 h-11 rounded-2xl bg-amber-950/80 border border-amber-500/50 flex items-center justify-center text-amber-400 mb-2 shadow-lg shadow-amber-950/50">
+                <Eye className="w-5 h-5 animate-pulse" />
               </div>
-            )}
-
-            {activeSide === 'dare' && (
-              <div className="space-y-2">
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-red-400 bg-red-950/60 border border-red-800/40 px-2.5 py-0.5 rounded-full inline-block">
-                  {isFr ? 'Défi Action ⚡' : 'Dare Task ⚡'}
-                </span>
-                <p className="text-base sm:text-xl font-bold leading-relaxed text-stone-100 max-w-lg">
-                  "{currentDareText}"
-                </p>
-              </div>
-            )}
-
-            {activeSide === 'both' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full text-left">
-                {/* Truth Box */}
-                <div className="bg-stone-950/80 border border-amber-500/30 rounded-xl p-2.5 shadow-md">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 block mb-1">
-                    💬 {isFr ? 'Vérité' : 'Truth'}
+              <span className="text-[11px] font-black uppercase tracking-widest text-amber-400 mb-1">
+                {isFr ? 'Carte Mystère Scellée 🔒' : 'Sealed Secret Challenge 🔒'}
+              </span>
+              <p className="text-[11px] text-stone-400 font-semibold mb-3 max-w-xs leading-tight">
+                {isFr
+                  ? 'Clique sur le bouton ci-dessous pour dévoiler la question / le défi !'
+                  : 'Tap the button below to reveal the question or dare task!'}
+              </p>
+              <button
+                id="reveal-card-btn"
+                type="button"
+                onClick={() => {
+                  soundEngine.playCardFlip();
+                  triggerHaptic('medium');
+                  setIsOpen(true);
+                }}
+                className="py-2.5 px-5 rounded-xl font-black text-xs text-stone-950 bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 shadow-xl shadow-amber-950/60 active:scale-95 transition-all cursor-pointer flex items-center gap-2"
+              >
+                <Sparkles className="w-4 h-4 fill-stone-950" />
+                <span>{isFr ? 'Dévoiler la Carte' : 'Open / Reveal Card'}</span>
+              </button>
+            </motion.div>
+          ) : (
+            <motion.div
+              key={`${activeSide}-${isFlipped}`}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.2 }}
+              className="relative z-10 min-h-[110px] flex flex-col items-center justify-center text-center py-2"
+            >
+              {activeSide === 'truth' && (
+                <div className="space-y-2">
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 bg-amber-950/60 border border-amber-800/40 px-2.5 py-0.5 rounded-full inline-block">
+                    {isFr ? 'Question Vérité 💬' : 'Truth Question 💬'}
                   </span>
-                  <p className="text-xs sm:text-sm font-semibold text-stone-200">
+                  <p className="text-base sm:text-xl font-bold leading-relaxed text-stone-100 max-w-lg">
                     "{currentTruthText}"
                   </p>
                 </div>
+              )}
 
-                {/* Dare Box */}
-                <div className="bg-stone-950/80 border border-red-500/30 rounded-xl p-2.5 shadow-md">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-red-400 block mb-1">
-                    ⚡ {isFr ? 'Action' : 'Dare'}
+              {activeSide === 'dare' && (
+                <div className="space-y-2">
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-red-400 bg-red-950/60 border border-red-800/40 px-2.5 py-0.5 rounded-full inline-block">
+                    {isFr ? 'Défi Action ⚡' : 'Dare Task ⚡'}
                   </span>
-                  <p className="text-xs sm:text-sm font-semibold text-stone-200">
+                  <p className="text-base sm:text-xl font-bold leading-relaxed text-stone-100 max-w-lg">
                     "{currentDareText}"
                   </p>
                 </div>
-              </div>
-            )}
-          </motion.div>
+              )}
+
+              {activeSide === 'both' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full text-left">
+                  {/* Truth Box */}
+                  <div className="bg-stone-950/80 border border-amber-500/30 rounded-xl p-2.5 shadow-md">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 block mb-1">
+                      💬 {isFr ? 'Vérité' : 'Truth'}
+                    </span>
+                    <p className="text-xs sm:text-sm font-semibold text-stone-200">
+                      "{currentTruthText}"
+                    </p>
+                  </div>
+
+                  {/* Dare Box */}
+                  <div className="bg-stone-950/80 border border-red-500/30 rounded-xl p-2.5 shadow-md">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-red-400 block mb-1">
+                      ⚡ {isFr ? 'Action' : 'Dare'}
+                    </span>
+                    <p className="text-xs sm:text-sm font-semibold text-stone-200">
+                      "{currentDareText}"
+                    </p>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          )}
         </AnimatePresence>
 
         {/* Power-Ups Action Bar */}

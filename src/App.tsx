@@ -40,7 +40,6 @@ import { LeaderboardPanel } from './components/LeaderboardPanel';
 import { BorrowLifeModal } from './components/BorrowLifeModal';
 import { CustomCardModal } from './components/CustomCardModal';
 import { SettingsModal } from './components/SettingsModal';
-import { AIGeneratorModal } from './components/AIGeneratorModal';
 import { EndGameModal } from './components/EndGameModal';
 import { GameOverScreen } from './components/GameOverScreen';
 import { X } from 'lucide-react';
@@ -62,7 +61,6 @@ export default function App() {
   const [isAgeGateOpen, setIsAgeGateOpen] = useState<boolean>(!settings.ageGateConfirmed);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isCustomCardOpen, setIsCustomCardOpen] = useState<boolean>(false);
-  const [isAiGeneratorOpen, setIsAiGeneratorOpen] = useState<boolean>(false);
   const [isEndGameModalOpen, setIsEndGameModalOpen] = useState<boolean>(false);
   const [isBorrowModalOpen, setIsBorrowModalOpen] = useState<boolean>(false);
   const [borrowTargetPlayer, setBorrowTargetPlayer] = useState<Player | null>(null);
@@ -488,7 +486,6 @@ export default function App() {
         onUpdateSettings={handleUpdateSettings}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenCustomCard={() => setIsCustomCardOpen(true)}
-        onOpenAiGenerator={() => setIsAiGeneratorOpen(true)}
         onOpenLeaderboard={() => setIsMobileLeaderboardOpen(true)}
         totalCardsCount={totalCardsCount}
       />
@@ -558,6 +555,10 @@ export default function App() {
                   language={settings.language}
                   onSelectChoice={handleSelectChoice}
                   onBuyLives={handleBuyLives}
+                  onOpenBorrowModal={() => {
+                    setBorrowTargetPlayer(activePlayer);
+                    setIsBorrowModalOpen(true);
+                  }}
                 />
               )}
 
@@ -573,6 +574,10 @@ export default function App() {
                     handleUpdateSettings({ language: isFr ? 'en' : 'fr' })
                   }
                   onBuyLives={handleBuyLives}
+                  onOpenBorrowModal={() => {
+                    setBorrowTargetPlayer(activePlayer);
+                    setIsBorrowModalOpen(true);
+                  }}
                 />
               )}
             </div>
@@ -586,7 +591,7 @@ export default function App() {
           <div className="w-full max-w-sm h-full bg-stone-950 border-l border-stone-800 p-3 flex flex-col shadow-2xl">
             <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-800">
               <h3 className="text-sm font-black text-amber-400">
-                {isFr ? 'Classement & Joueurs' : 'Leaderboard & Roster'}
+                {isFr ? 'Classement' : 'Leaderboard'}
               </h3>
               <button
                 onClick={() => setIsMobileLeaderboardOpen(false)}
@@ -663,13 +668,6 @@ export default function App() {
         onExportCustomCards={handleExportCustomCards}
         onImportCustomCards={handleImportCustomCards}
         onEndGame={() => setIsEndGameModalOpen(true)}
-      />
-
-      <AIGeneratorModal
-        isOpen={isAiGeneratorOpen}
-        language={settings.language}
-        onClose={() => setIsAiGeneratorOpen(false)}
-        onAddCardsBatch={handleAddAiCardsBatch}
       />
     </div>
   );

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Flame, Volume2, VolumeX, Globe, Settings, Plus, Sparkles, ShieldCheck, Trophy } from 'lucide-react';
+import { Flame, Volume2, VolumeX, Globe, Settings, Plus, ShieldCheck, Trophy } from 'lucide-react';
 import { GameSettings } from '../types';
 
 interface HeaderProps {
@@ -7,7 +7,6 @@ interface HeaderProps {
   onUpdateSettings: (newSettings: Partial<GameSettings>) => void;
   onOpenSettings: () => void;
   onOpenCustomCard: () => void;
-  onOpenAiGenerator: () => void;
   onOpenLeaderboard?: () => void;
   totalCardsCount: number;
 }
@@ -17,7 +16,6 @@ export const Header: React.FC<HeaderProps> = ({
   onUpdateSettings,
   onOpenSettings,
   onOpenCustomCard,
-  onOpenAiGenerator,
   onOpenLeaderboard,
   totalCardsCount,
 }) => {
@@ -66,20 +64,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="lg:hidden px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-950/80 to-stone-900 border border-amber-600/50 text-amber-300 text-xs font-black flex items-center gap-1 cursor-pointer active:scale-95 transition-all shadow-sm"
             >
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
-              <span>{isFr ? 'Scores' : 'Roster'}</span>
-            </button>
-          )}
-
-          {/* AI Generator Button */}
-          {settings.allowAiGeneration && (
-            <button
-              id="header-ai-gen-btn"
-              onClick={onOpenAiGenerator}
-              title={isFr ? "Générer avec IA" : "AI Card Generator"}
-              className="px-2 py-1.5 rounded-lg bg-gradient-to-r from-purple-900/60 to-pink-900/60 border border-purple-500/40 text-purple-200 hover:text-white text-xs font-semibold flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-pink-400" />
-              <span className="hidden md:inline">AI Deck</span>
+              <span>{isFr ? 'Scores' : 'Leaderboard'}</span>
             </button>
           )}
 
