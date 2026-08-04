@@ -2,6 +2,7 @@
   "name": "react-example",
   "private": true,
   "version": "0.0.0",
+  "homepage": "https://balugbalu.github.io/STD",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
@@ -9,7 +10,9 @@
     "start": "node dist/server.cjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist -r https://github.com/balugbalu/STD.git"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
