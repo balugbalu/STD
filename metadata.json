@@ -1,0 +1,6 @@
+{
+  "name": "Spicy Truth or Dare 18+",
+  "description": "An adult 18+ party game with interactive spinning wheel, split Truth & Dare cards, multi-player lives, sound FX, age verification, custom cards, and English/French support.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
